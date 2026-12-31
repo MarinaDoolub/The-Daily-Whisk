@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Daily Whisk</title>
+   <!-- Links the one CSS file that styles the whole page -->
+  <link rel="stylesheet" href="../css/index.css">
+</head>
+<body>
+
+  <!-- header with logo, navigation and search bar -->
+  <header class="site-header">
+    <h1 id="logo">The Daily Whisk</h1>
+
+    <!-- Navigation buttons. data-page tells the JavaScript which section to show -->
+    <!-- logged-in buttons are hidden until the user logs in, logged-out ones are shown to visitors -->
+    <nav aria-label="Main navigation">
+      <button data-page="home">Home</button>
+      <button data-page="contents" class="logged-in hidden">Contents</button>
+      <button data-page="feed" class="logged-in hidden">Feed</button>
+      <button data-page="post" class="logged-in hidden">New Post</button>
+      <button data-page="account" class="logged-in hidden">Account</button>
+      <button data-page="login" class="logged-out">Login</button>
+      <button data-page="register" class="logged-out">Register</button>
+      <!-- Opens and closes the baking tools side panel -->
+      <button id="tools-toggle" class="logged-in hidden" aria-controls="tools-sidebar" aria-expanded="false">Show Baking Tools</button>
+      <!-- Logout button is hidden until the user logs in -->
+      <button id="logout-button" class="logged-in hidden">Logout</button>
+    </nav>
+
+    <!-- Search content -->
+    <div id="search-bar" class="logged-in hidden" role="search">
+      <input id="search-input" name="community-search" type="search" autocomplete="off" placeholder="Search users or posts..." aria-label="Search users or posts">
+      <button id="search-button">Search</button>
+    </div>
+  </header>
+
+  <!-- Main content area  -->
+   <!-- The site-layout div contains the sidebar and the main content area. The sidebar is hidden until the user logs in. -->
+  <div class="site-layout">
+    <aside id="tools-sidebar" class="tools-sidebar logged-in hidden" aria-label="Baking tools">
+      <section id="tools" class="tools-panel">
+        <section class="tool-group" aria-labelledby="tools-heading">
+          <!-- Measurement conversion tool -->
+          <h2 id="tools-heading">Measurement Guide</h2>
+          <input id="ingredient" placeholder="Ingredient (e.g. sugar)" required>
+          <input id="amount" type="number" placeholder="Amount" min="0.01" step="any" value="1" required>
+          <div class="measurement-units">
+            <select id="fromUnit">
+              <option>cups</option>
+              <option>tablespoons</option>
+              <option>teaspoons</option>
+              <option>grams</option>
+              <option>ounces</option>
+            </select>
+            <span>to</span>
+            <select id="toUnit">
+              <option>grams</option>
+              <option>cups</option>
+              <option>tablespoons</option>
+              <option>teaspoons</option>
+              <option>ounces</option>
+            </select>
+          </div>
+          <!-- Button to trigger the conversion -->
+          <button id="convert-button" class="button-primary">Convert</button>
+          <p id="measureResult"></p>
+        </section>
+
+        <!-- Recipe search tool -->
+        <section class="tool-group" aria-labelledby="recipe-heading">
+          <h2 id="recipe-heading">Search Baking Recipes</h2>
+          <p>Search recipes by name using TheMealDB.</p>
+          <form id="recipe-search-form" role="search">
+            <input id="recipe-query" type="search" placeholder="e.g. chocolate cake" aria-label="Recipe name">
+            <button id="load-recipes-button" class="button-primary" type="submit">Search recipes</button>
+          </form>
+          <p id="recipe-message" class="form-message" aria-live="polite"></p>
+          <div id="recipeList"></div>
+        </section>
+
+        <!-- Baking helper tool -->
+        <section class="tool-group" aria-labelledby="helper-heading">
+          <h2 id="helper-heading">Baking Helper</h2>
+          <input id="helperQuestion" name="baking-question" autocomplete="off" placeholder="Ask a baking question">
+          <button id="baking-helper-button" class="button-primary" type="button">Ask</button>
+          <p id="helperAnswer" aria-live="polite"></p>
+        </section>
+
+        <!-- Baking ideas tool -->
+        <section class="tool-group" aria-labelledby="ideas-heading">
+          <h2 id="ideas-heading">What can I bake?</h2>
+          <p>Get baking ideas from ingredients you already have.</p>
+          <input id="bakeIdeasInput" name="bake-ingredients" autocomplete="off" placeholder="e.g. eggs, flour, sugar" aria-label="Ingredients you have">
+          <button id="bake-ideas-button" class="button-primary" type="button">Get ideas</button>
+          <p id="bakeIdeasAnswer" class="form-message" aria-live="polite"></p>
+        </section>
+      </section>
+    </aside>
+
+    <main>
+
+    <!-----  home (available to all visitors) -->
+    <section id="home" class="page is-active">
+      <div class="home-copy">
+        <p class="eyebrow">A little inspiration, freshly baked</p>
+        <h2>Welcome to <span>The Daily Whisk</span></h2>
+        <p>A warm corner of the internet for bakers, recipe collectors, and anyone who loves learning something delicious.</p>
+        <div class="home-actions">
+          <button data-page="register" class="button-primary logged-out">Join the table</button>
+          <button data-page="contents" class="button-secondary logged-in hidden">Browse recipes</button>
+          <button data-page="login" class="button-text logged-out">Already a member? Log in</button>
+        </div>
+      </div>
+      <div class="hero-art" aria-hidden="true">
+        <img class="hero-art-image" src="../image/man_rolling_pin.png" alt="">
+      </div>
+    </section>
+
+    <!-- contents (available while logged in)  -->
+    <section id="contents" class="page logged-in hidden">
+      <p class="eyebrow">A collection from the community</p>
+      <h2>Recipe collection</h2>
+      <!-- Recipe categories filter buttons -->
+      <p>Browse bakes shared by the community, grouped by recipe type.</p>
+      <div id="recipe-categories" class="recipe-categories" role="group" aria-label="Filter recipes by category">
+        <button class="recipe-category-filter is-selected" type="button" data-category="all" aria-pressed="true">All recipes</button>
+        <button class="recipe-category-filter" type="button" data-category="Cakes" aria-pressed="false">Cakes</button>
+        <button class="recipe-category-filter" type="button" data-category="Cookies" aria-pressed="false">Cookies</button>
+        <button class="recipe-category-filter" type="button" data-category="Bread" aria-pressed="false">Bread</button>
+        <button class="recipe-category-filter" type="button" data-category="Pastries" aria-pressed="false">Pastries</button>
+        <button class="recipe-category-filter" type="button" data-category="Pies & Tarts" aria-pressed="false">Pies &amp; Tarts</button>
+        <button class="recipe-category-filter" type="button" data-category="Muffins & Cupcakes" aria-pressed="false">Muffins &amp; Cupcakes</button>
+        <button class="recipe-category-filter" type="button" data-category="Desserts" aria-pressed="false">Desserts</button>
+        <button class="recipe-category-filter" type="button" data-category="Other" aria-pressed="false">Other</button>
+      </div>
+      <p id="contents-message" class="form-message" aria-live="polite"></p>
+      <div id="contents-list"></div>
+    </section>
+
+    <!-- register -->
+    <section id="register" class="page logged-out">
+      <div class="form-card">
+        <p class="eyebrow">Pull up a chair</p>
+        <h2>Join our baking community</h2>
+        <p class="section-intro">Create an account to share your recipes and meet fellow bakers.</p>
+        <!-- The form fields are not wrapped in a <form> element because the form submission is handled by JavaScript -->
+        <div class="form-fields">
+          <input id="register-username" autocomplete="username" placeholder="Username">
+          <input id="register-password" type="password" autocomplete="new-password" placeholder="Password" aria-describedby="register-password-hint">
+          <input id="confirm-password" type="password" autocomplete="new-password" placeholder="Confirm password">
+          <input id="register-email" type="email" autocomplete="email" placeholder="Email">
+          <input id="register-bio" placeholder="Bio (optional)">
+          <input id="age" type="number" placeholder="Age">
+        </div>
+        <!-- Password hint for accessibility -->
+        <p id="register-password-hint" class="register-password-hint">Use at least 8 characters, including an uppercase letter, a lowercase letter, and a number.</p>
+        <!-- The register button is a regular button because the form submission is handled by JavaScript -->
+        <button id="register-button" class="button-primary">Sign up</button>
+        <p id="register-message" class="form-message" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- login-->
+    <section id="login" class="page logged-out">
+      <div class="form-card form-card-compact">
+        <p class="eyebrow">Lovely to see you again</p>
+        <h2>Welcome back</h2>
+        <p class="section-intro">Log in to catch up with your baking community.</p>
+        <form id="login-form" autocomplete="on">
+          <!-- The form fields are wrapped in a <form> element so that pressing Enter will submit the form -->
+          <div class="form-fields">
+            <input id="login-username" name="username" autocomplete="username" placeholder="Username">
+            <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Password">
+          </div>
+          <!-- The login button is a submit button so that pressing Enter will submit the form -->
+          <button id="login-button" class="button-primary" type="submit">Log in</button>
+          <p id="login-message" class="form-message" aria-live="polite"></p>
+        </form>
+      </div>
+    </section>
+
+    <!-- new post -->
+    <section id="post" class="page logged-in hidden">
+      <div class="form-card">
+        <p class="eyebrow">Pass it around</p>
+        <h2>Share a bake</h2>
+        <p class="section-intro">Tell the community about something wonderful from your oven.</p>
+        <!-- The form fields are not wrapped in a <form> element because the form submission is handled by JavaScript -->
+        <div class="form-fields">
+          <input id="post-title" placeholder="Title (e.g. Chocolate cookies)">
+          <textarea id="post-text" placeholder="Write your recipe or story..."></textarea>
+          <input type="file" id="post-media" accept="image/*,video/mp4,video/webm,video/quicktime,video/ogg" aria-label="Choose an image or video">
+          <p>Optional: add a JPG, PNG, GIF or WEBP image (up to 5 MB), or an MP4, WEBM, MOV or OGV video (up to 50 MB).</p>
+        </div>
+        <!-- The post button is a regular button because the form submission is handled by JavaScript -->
+        <button id="post-button" class="button-primary">Share your post</button>
+        <p id="post-message" class="form-message" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <!-- feed (posts from people you follow)  -->
+    <section id="feed" class="page logged-in hidden">
+      <p class="eyebrow">Fresh from your friends</p>
+      <h2>My feed</h2>
+      <!-- Feed suggestions and recent posts are filled in by JavaScript -->
+      <section class="feed-suggestions" aria-labelledby="feed-suggestions-heading">
+        <h3 id="feed-suggestions-heading">Bakers to follow</h3>
+        <p>Meet more people in the baking community.</p>
+        <p id="feed-suggestions-message" class="form-message" aria-live="polite"></p>
+        <div id="feed-suggestions-list"></div>
+      </section>
+      <!-- Feed posts -->
+      <section class="feed-posts" aria-labelledby="feed-posts-heading">
+        <h3 id="feed-posts-heading">Recent posts</h3>
+        <p id="feed-message" class="form-message" aria-live="polite"></p>
+        <div id="feed-list"></div>
+      </section>
+    </section>
+
+    <!-- ACCOUNT  -->
+    <section id="account" class="page logged-in hidden">
+      <p class="eyebrow">Your corner of the community</p>
+      <!-- Account profile information is filled in by JavaScript -->
+      <div class="account-profile-header">
+        <span id="account-avatar" class="profile-avatar account-avatar" aria-hidden="true">?</span>
+        <div class="account-profile-copy">
+          <h2 id="account-title">My account</h2>
+          <p id="account-bio" class="account-bio"></p>
+          <button id="edit-profile-button" class="button-secondary" type="button" aria-controls="account-edit-form" aria-expanded="false">Edit profile</button>
+        </div>
+      </div>
+      <!-- The account edit form is hidden until the user clicks the "Edit profile" button -->
+      <form id="account-edit-form" class="account-edit-form hidden">
+        <p>Username cannot be changed.</p>
+        <label for="account-edit-bio">Bio</label>
+        <textarea id="account-edit-bio" rows="4" maxlength="500" placeholder="Tell the community a little about yourself"></textarea>
+        <div class="account-edit-actions">
+          <button class="button-primary" type="submit">Save changes</button>
+          <button id="cancel-profile-edit" class="button-secondary" type="button">Cancel</button>
+        </div>
+        <!-- The account edit message is filled in by JavaScript -->
+        <p id="account-edit-message" class="form-message" aria-live="polite"></p>
+      </form>
+      <p id="account-message" class="form-message" aria-live="polite"></p>
+
+      <!-- Account stats and lists of followers and following are filled in by JavaScript -->
+      <div class="account-stats">
+        <section class="account-panel" aria-labelledby="followers-heading">
+          <h3 id="followers-heading">
+            <button id="followers-toggle" class="account-list-toggle" type="button" aria-controls="followers-list" aria-expanded="false">
+              <span>Followers</span><strong id="followers-count">0</strong>
+            </button>
+          </h3>
+          <ul id="followers-list" class="hidden"></ul>
+        </section>
+        <!-- The following list is hidden until the user clicks the "Following" button -->
+        <section class="account-panel" aria-labelledby="following-heading">
+          <h3 id="following-heading">
+            <button id="following-toggle" class="account-list-toggle" type="button" aria-controls="following-list" aria-expanded="false">
+              <span>Following</span><strong id="following-count">0</strong>
+            </button>
+          </h3>
+          <ul id="following-list" class="hidden"></ul>
+        </section>
+        <div class="account-panel account-post-count">
+          <span>Published posts</span>
+          <strong id="posts-count">0</strong>
+        </div>
+      </div>
+      <!-- The list of the user's published posts is filled in by JavaScript -->
+      <section class="account-posts" aria-labelledby="account-posts-heading">
+        <h3 id="account-posts-heading">Your published posts</h3>
+        <div id="account-posts-list"></div>
+      </section>
+    </section>
+
+    <!--  search results (JS fills this in) -->
+    <section id="results" class="page hidden">
+      <p class="eyebrow">Your search</p>
+      <h2>Search results</h2>
+      <!-- Search results for users and posts are filled in by JavaScript -->
+      <div class="search-results-block">
+        <h3>People</h3>
+        <p id="users-message" aria-live="polite"></p>
+        <div id="user-results-list"></div>
+      </div>
+      <!-- Search results for posts -->
+      <div class="search-results-block">
+        <h3>Posts</h3>
+        <p id="results-message" aria-live="polite"></p>
+        <div id="results-list"></div>
+      </div>
+    </section>
+
+
+    </main>
+  </div>
+
+  <!-- links to JS files -->
+  <script src="../js/nav.js"></script>
+  <script src="../js/register.js"></script>
+  <script src="../js/login.js"></script>
+  <script src="../js/comments.js"></script>
+  <script src="../js/social-post.js"></script>
+  <script src="../js/contents.js"></script>
+  <script src="../js/search.js"></script>
+  <script src="../js/feed.js"></script>
+  <script src="../js/post.js"></script>
+  <script src="../js/account.js"></script>
+  <script src="../js/tools.js"></script>
+</body>
+</html>
